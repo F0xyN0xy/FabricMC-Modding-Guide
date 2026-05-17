@@ -1,0 +1,5 @@
+{
+  "block.fabricguide.custom_block": "Custom Block",
+  "item.fabricguide.custom_wand":   "Custom Wand",
+  "itemGroup.fabricguide.main":     "Fabric Guide Examples"
+}

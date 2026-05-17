@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+
+  "id":          "${mod_id}",
+  "version":     "${mod_version}",
+  "name":        "Fabric Modding Guide",
+  "description": "A fully-commented example mod teaching Java through Minecraft modding with Fabric.",
+  "authors":     ["F0xyN0xy"],
+  "contact": {
+    "homepage": "https://github.com/F0xyN0xy/FabricMC-Modding-Guide",
+    "sources":  "https://github.com/F0xyN0xy/FabricMC-Modding-Guide",
+    "issues":   "https://github.com/F0xyN0xy/FabricMC-Modding-Guide/issues"
+  },
+
+  "license": "MIT",
+  "icon":    "assets/fabricguide/icon.png",
+
+  "environment": "*",
+
+  "entrypoints": {
+    "main": [
+      "com.example.fabricguide.ExampleMod"
+    ],
+    "client": [
+    ],
+    "fabric-datagen": [
+      "com.example.fabricguide.datagen.ModDataGenerator"
+    ]
+  },
+
+  "mixins": [
+    "fabricguide.mixins.json"
+  ],
+
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft":    "~${minecraft_version}",
+    "java":         ">=21",
+    "fabric-api":   "*"
+  },
+
+  "suggests": {
+  }
+}

@@ -1,0 +1,166 @@
+// build.gradle — Main build script for a Fabric mod
+//
+// BEGINNER GUIDE:
+//   This file tells Gradle how to compile your mod, what libraries it depends on,
+//   and how to package it into a .jar that players can drop into their mods folder.
+//
+//   You rarely need to edit this file directly. Most customisation lives in
+//   gradle.properties (mod version, Minecraft version, etc.).
+
+plugins {
+    // Fabric Loom: handles deobfuscation, remapping, run configs, and more.
+    // The version is pinned in gradle.properties → loom_version.
+    id 'fabric-loom' version "${loom_version}"
+
+    // maven-publish lets you upload your mod to a Maven repository (optional).
+    id 'maven-publish'
+}
+
+// ── Basic project metadata ───────────────────────────────────────────────────
+
+version     = project.mod_version        // e.g. "1.0.0"
+group       = project.maven_group        // e.g. "com.example.fabricguide"
+base.archivesName = project.mod_id       // JAR file prefix, e.g. "fabricguide-1.0.0.jar"
+
+// ── Java toolchain ───────────────────────────────────────────────────────────
+
+java {
+    // Toolchain automatically downloads the correct JDK if it's not installed.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(project.java_version as int)
+    }
+    // Generate -sources.jar so people can browse your mod's source in their IDE.
+    withSourcesJar()
+}
+
+// ── Source sets ─────────────────────────────────────────────────────────────
+
+// Loom automatically configures main and test source sets.
+// If you need client-only code (rendering, GUI), add a 'client' source set:
+//
+//   sourceSets {
+//       client {
+//           compileClasspath += main.compileClasspath
+//           runtimeClasspath += main.runtimeClasspath
+//       }
+//   }
+//
+// For simplicity this beginner example keeps everything in 'main'.
+
+// ── Loom configuration ───────────────────────────────────────────────────────
+
+loom {
+    // ---- Mappings --------------------------------------------------------
+    // Mojang (official) mappings give you readable, production-quality names.
+    // Alternative: Yarn mappings (run `./gradlew yarn` to switch).
+    // The mapping choice affects what names you see in decompiled Minecraft code.
+
+    // ---- Mixin refresh ---------------------------------------------------
+    // Uncomment to enable mixin hot-reload during development (requires Mixin plugin):
+    // mixin { defaultRefmapName = "${mod_id}-refmap.json" }
+
+    // ---- Run configurations ---------------------------------------------
+    // Loom auto-generates runClient and runServer tasks.
+    // You can customise them here:
+    runs {
+        client {
+            // Add program arguments for the client run
+            // programArg "--username=Dev"
+        }
+        server {
+            // Automatically agree to EULA in development (do NOT ship this)
+            runDir "run/server"
+        }
+
+        // Data generation run — used by ModDataGenerator
+        // Run with: ./gradlew runDatagen
+        datagen {
+            inherit server
+            name "Data Generation"
+            vmArg "-Dfabric-api.datagen"
+            vmArg "-Dfabric-api.datagen.output-dir=${file("src/main/generated")}"
+            vmArg "-Dfabric-api.datagen.modid=${mod_id}"
+            runDir "build/datagen"
+        }
+    }
+}
+
+// ── Repositories ────────────────────────────────────────────────────────────
+
+repositories {
+    // Fabric's Maven — for Fabric API and related libraries
+    maven { url "https://maven.fabricmc.net/" }
+
+    // Add third-party mod repositories here as needed, e.g.:
+    // maven { url "https://api.modrinth.com/maven" }
+}
+
+// ── Dependencies ─────────────────────────────────────────────────────────────
+//
+// Dependency scopes explained:
+//   minecraft      — the Minecraft jar, remapped with your chosen mappings
+//   mappings       — name mappings (Mojang official used here)
+//   modImplementation — a mod dependency bundled at runtime (shows up for players)
+//   modLocalRuntime   — a mod only used while developing; NOT included in the output jar
+//   include         — bundle a library inside your jar (JiJ = Jar-in-Jar)
+
+dependencies {
+    // ── Core Minecraft & loader ──────────────────────────────────────────
+
+    // The Minecraft game itself, deobfuscated with Loom
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+
+    // Mojang's official mappings — gives real field/method names from Mojang
+    mappings loom.officialMojangMappings()
+
+    // Fabric Loader — the mod loading system itself
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+
+    // ── Fabric API ───────────────────────────────────────────────────────
+    // Fabric API provides convenience wrappers for events, registries,
+    // networking, data generation, and much more. Most mods need this.
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+// ── Build tasks ──────────────────────────────────────────────────────────────
+
+processResources {
+    // Make gradle.properties values available inside resources
+    // (e.g. fabric.mod.json uses ${mod_version} and ${minecraft_version})
+    inputs.property "mod_id",           project.mod_id
+    inputs.property "mod_version",       project.mod_version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version",    project.loader_version
+    inputs.property "fabric_version",    project.fabric_version
+
+    filesMatching("fabric.mod.json") {
+        expand inputs.properties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Store parameter names in the .class files so mixins and reflection work correctly
+    options.compilerArgs << "-parameters"
+    options.encoding = "UTF-8"
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.mod_id}" }
+    }
+}
+
+// ── Publishing (optional) ────────────────────────────────────────────────────
+// Uncomment and fill in to publish to a local/remote Maven repo.
+// Most mod authors publish directly to Modrinth or CurseForge instead.
+
+// publishing {
+//     publications {
+//         mavenJava(MavenPublication) {
+//             from components.java
+//         }
+//     }
+//     repositories {
+//         maven { url "file://${project.projectDir}/repo" }
+//     }
+// }

@@ -1,0 +1,5 @@
+// 1.21.1	2026-05-17T21:47:55.31624	Fabric Modding Guide/Model Definitions
+89d186871af7311a58ef868b5765858b641e884c assets\fabricguide\models\block\custom_block.json
+404a675f2e62512eb0e7cb1d41eb4e101ab2eb7d assets\fabricguide\blockstates\custom_block.json
+9cfc761ff437eb0492711d4f9e25e81ee02b7307 assets\fabricguide\models\item\custom_wand.json
+218321555c4753b81844a04ee66f93407ad51694 assets\fabricguide\models\item\custom_block.json

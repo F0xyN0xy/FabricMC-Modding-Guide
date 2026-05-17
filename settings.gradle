@@ -1,0 +1,17 @@
+// settings.gradle
+// Tells Gradle the name of the root project and where to find plugins.
+
+pluginManagement {
+    repositories {
+        // Fabric's own Maven repository — hosts Loom and other Fabric tooling
+        maven {
+            name = "Fabric"
+            url  = "https://maven.fabricmc.net/"
+        }
+        // The standard Gradle plugin portal
+        gradlePluginPortal()
+    }
+}
+
+// The project name appears in the generated JAR file name
+rootProject.name = "fabric-modding-guide"

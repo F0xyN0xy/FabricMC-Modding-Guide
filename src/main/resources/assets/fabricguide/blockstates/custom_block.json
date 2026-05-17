@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "fabricguide:block/custom_block"
+    }
+  }
+}
